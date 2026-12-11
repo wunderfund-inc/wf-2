@@ -439,10 +439,12 @@ export function amongst(method) {
 }
 
 export function allAgreed(attestations = []) {
+  // Array.from fills holes with undefined; every() alone skips unticked gaps.
   if (
-    attestations.some((el) => [null, undefined].includes(el)) ||
-    !attestations.every((el) => el.length > 0) ||
-    attestations.length !== 6
+    attestations.length !== 8 ||
+    !Array.from(attestations).every(
+      (el) => typeof el === "string" && el.length > 0
+    )
   ) {
     const m = "You must agree to all attestations before investing.";
     return invalidState(m);

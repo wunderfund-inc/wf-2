@@ -703,6 +703,27 @@
                   </span>
                 </b-form-checkbox>
                 <b-form-checkbox
+                  v-model="form.attestations[6]"
+                  value="The investor represented being in a financial condition to bear the loss of their entire investment."
+                  class="py-2"
+                  switch
+                >
+                  I am in a financial condition to bear the loss of my entire
+                  investment.
+                </b-form-checkbox>
+                <b-form-checkbox
+                  v-model="form.attestations[7]"
+                  value="The investor acknowledged restrictions on cancelling an investment commitment: cancellation for any reason only until 48 hours before the offering deadline, and afterward only upon a material change to the offering."
+                  class="py-2"
+                  switch
+                >
+                  I understand there are restrictions on my ability to cancel
+                  this investment commitment and get my money back. I can cancel
+                  for any reason until 48 hours before the offering deadline.
+                  After that, I can cancel only if there is a material change to
+                  the offering.
+                </b-form-checkbox>
+                <b-form-checkbox
                   v-model="form.attestations[5]"
                   :value="educationalMaterialsAttestation"
                   class="pt-2"

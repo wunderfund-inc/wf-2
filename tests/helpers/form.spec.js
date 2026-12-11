@@ -953,14 +953,24 @@ describe("investment form validation", () => {
         "att 4",
         "att 5",
         "att 6",
+        "att 7",
+        "att 8",
       ];
       expect(allAgreed(attestations).valid).toBeTruthy();
     });
 
-    it("requires the educational materials switch (6th attestation)", () => {
+    it("requires the educational materials, bear-the-loss and cancellation switches", () => {
       const five = ["att 1", "att 2", "att 3", "att 4", "att 5"];
       expect(allAgreed(five).valid).toBeFalsy();
       expect(allAgreed([...five, false]).valid).toBeFalsy();
+      expect(allAgreed([...five, "att 6", "att 7"]).valid).toBeFalsy();
+      expect(allAgreed([...five, "att 6", "att 7", false]).valid).toBeFalsy();
+    });
+
+    it("is invalid when an unticked switch leaves a gap", () => {
+      const gaps = [];
+      gaps[7] = "only the last one";
+      expect(allAgreed(gaps).valid).toBeFalsy();
     });
   });
 
@@ -1228,7 +1238,7 @@ describe("investment form validation", () => {
       amount: 1,
       method: "CHECK",
       methodDetails: null,
-      attestations: ["asdf", "asdf", "asdf", "asdf", "asdf", "asdf"],
+      attestations: Array(8).fill("asdf"),
       ssn: "856-88-4512",
       otherInvestments: 0,
     };
@@ -1331,7 +1341,7 @@ describe("investment form validation", () => {
     it("valid investment form (entity-based)", () => {
       const form = investmentForm({ ...user, isEntity: true }, offering, {
         ...investment,
-        attestations: ["asdf", "asdf", "asdf", "asdf", "asdf", "asdf"],
+        attestations: Array(8).fill("asdf"),
       });
       expect(form).toEqual(formState);
     });
