@@ -5,6 +5,10 @@ export const educationalMaterials = [
     text: "Risks of investing on a crowdfunding platform (Investor Agreement)",
     to: "/legal/investor-agreement",
   },
+  {
+    text: "Investor FAQs: risks, resale and cancellation",
+    to: "/faq/investors",
+  },
   { text: "Terms of Use", to: "/legal/terms-of-use" },
   { text: "Privacy Policy", to: "/legal/privacy-policy" },
   { text: "Electronic Consent", to: "/legal/electronic-consent" },

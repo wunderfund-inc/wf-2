@@ -46,7 +46,7 @@ describe("FAQs", () => {
   });
 
   test("educational materials list and attestation text", () => {
-    expect(educationalMaterials.length).toBe(5);
+    expect(educationalMaterials.length).toBe(6);
     for (const m of educationalMaterials) {
       expect(educationalMaterialsAttestation).toContain(m.text);
     }
