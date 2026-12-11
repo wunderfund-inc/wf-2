@@ -908,6 +908,14 @@ describe("investment form validation", () => {
         expect(validateExpiry("12", "20").valid).toBeFalsy();
       });
 
+      it("expired card (earlier month of the current year)", () => {
+        jest.useFakeTimers().setSystemTime(new Date(2026, 5, 15));
+        expect(validateExpiry("05", "26")).toEqual(
+          expect.objectContaining({ valid: false, message: "Card expired." })
+        );
+        jest.useRealTimers();
+      });
+
       it("valid expiry combination (month and year)", () => {
         const month = new Date().getMonth() + 1;
         const year = new Date().getFullYear() % 100;

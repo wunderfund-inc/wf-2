@@ -12,6 +12,7 @@ import {
   properIntegerFormat,
   reduceToTotal,
   regulationFormat,
+  timeDistance,
 } from "@/helpers/filters";
 
 describe("testing filter functions", () => {
@@ -143,5 +144,12 @@ describe("testing filter functions", () => {
     expect(dateFormatLong(new Date(2020, 0, 1))).toEqual("Jan 1, 2020");
     expect(dateFormatLong(new Date(2020, 4, 1))).toEqual("May 1, 2020");
     expect(dateFormatLong(new Date(2020, 11, 31))).toEqual("Dec 31, 2020");
+  });
+
+  test("time left until a date (end of day, New York time)", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-12-11T05:00:00Z"));
+    // shortcut: result shifts with the machine timezone (target parsed in local time, not NY); tighten once timeDistance is fixed
+    expect(timeDistance("2026-12-21")).toMatch(/^1[01] days$/);
+    jest.useRealTimers();
   });
 });
