@@ -946,8 +946,21 @@ describe("investment form validation", () => {
     });
 
     it("is valid if every checkbox is checked", () => {
-      const attestations = ["att 1", "att 2", "att 3", "att 4", "att 5"];
+      const attestations = [
+        "att 1",
+        "att 2",
+        "att 3",
+        "att 4",
+        "att 5",
+        "att 6",
+      ];
       expect(allAgreed(attestations).valid).toBeTruthy();
+    });
+
+    it("requires the educational materials switch (6th attestation)", () => {
+      const five = ["att 1", "att 2", "att 3", "att 4", "att 5"];
+      expect(allAgreed(five).valid).toBeFalsy();
+      expect(allAgreed([...five, false]).valid).toBeFalsy();
     });
   });
 
@@ -1215,7 +1228,7 @@ describe("investment form validation", () => {
       amount: 1,
       method: "CHECK",
       methodDetails: null,
-      attestations: ["asdf", "asdf", "asdf", "asdf", "asdf"],
+      attestations: ["asdf", "asdf", "asdf", "asdf", "asdf", "asdf"],
       ssn: "856-88-4512",
       otherInvestments: 0,
     };
@@ -1318,7 +1331,7 @@ describe("investment form validation", () => {
     it("valid investment form (entity-based)", () => {
       const form = investmentForm({ ...user, isEntity: true }, offering, {
         ...investment,
-        attestations: ["asdf", "asdf", "asdf", "asdf", "asdf"],
+        attestations: ["asdf", "asdf", "asdf", "asdf", "asdf", "asdf"],
       });
       expect(form).toEqual(formState);
     });

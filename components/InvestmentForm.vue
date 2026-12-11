@@ -702,6 +702,24 @@
                     is true to my knowledge.
                   </span>
                 </b-form-checkbox>
+                <b-form-checkbox
+                  v-model="form.attestations[5]"
+                  :value="educationalMaterialsAttestation"
+                  class="pt-2"
+                  switch
+                >
+                  I've reviewed the following educational materials:
+                </b-form-checkbox>
+                <ul class="mb-2">
+                  <li
+                    v-for="material in educationalMaterials"
+                    :key="material.to"
+                  >
+                    <nuxt-link :to="material.to" target="_blank">
+                      {{ material.text }}
+                    </nuxt-link>
+                  </li>
+                </ul>
               </b-form-group>
             </div>
           </section>
@@ -851,6 +869,10 @@ import BrandIcon from "@/components/BrandIcon";
 import { determineCard } from "@/helpers/card";
 import { accredited } from "@/helpers/validators";
 import { LIMIT_FLOOR, usd } from "@/helpers/finance";
+import {
+  educationalMaterials,
+  educationalMaterialsAttestation,
+} from "@/content/education";
 import { db, timestamp } from "@/plugins/firebase";
 
 export default {
@@ -887,6 +909,8 @@ export default {
       },
       months,
       limitFloor: usd(LIMIT_FLOOR),
+      educationalMaterials,
+      educationalMaterialsAttestation,
       investmentId: null,
       submissionError: null,
     };

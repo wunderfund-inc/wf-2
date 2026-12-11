@@ -442,7 +442,7 @@ export function allAgreed(attestations = []) {
   if (
     attestations.some((el) => [null, undefined].includes(el)) ||
     !attestations.every((el) => el.length > 0) ||
-    attestations.length !== 5
+    attestations.length !== 6
   ) {
     const m = "You must agree to all attestations before investing.";
     return invalidState(m);
