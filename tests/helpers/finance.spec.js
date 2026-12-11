@@ -1,4 +1,5 @@
-import { calculatePersonalLimit } from "@/helpers/finance";
+import { calculatePersonalLimit, usd } from "@/helpers/finance";
+import { investmentLimitFaqs, investmentLimitTable } from "@/content/limits";
 
 // Expected values per 17 CFR 227.100(a)(2) as amended by 87 FR 57398 (Sept. 20, 2022).
 describe("testing finance functions", () => {
@@ -25,5 +26,19 @@ describe("testing finance functions", () => {
       expect(calculatePersonalLimit(200000, 1240000)).toEqual(124000);
       expect(calculatePersonalLimit(9999999, 10000000)).toEqual(124000);
     });
+  });
+
+  it("formats whole dollars for display", () => {
+    expect(usd(2500)).toBe("$2,500");
+    expect(usd(124000)).toBe("$124,000");
+  });
+
+  it("limit FAQ text uses the current thresholds", () => {
+    const text = JSON.stringify([investmentLimitTable, investmentLimitFaqs]);
+    expect(text).toContain("$2,500");
+    expect(text).toContain("$124,000");
+    expect(text).toContain("Your limit is $4,000.");
+    expect(text).toContain("Your limit is $20,000.");
+    expect(text).not.toMatch(/\$2,200|\$107,000/);
   });
 });

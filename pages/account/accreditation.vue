@@ -44,9 +44,10 @@
                 >
                   SEC standards
                 </b-link>
-                if you want to invest more than $2,500 annually, you're required
-                to let us know that you qualify. Fill out the information below
-                to update how much you're allowed to spend on our platform.
+                if you want to invest more than {{ limitFloor }} annually,
+                you're required to let us know that you qualify. Fill out the
+                information below to update how much you're allowed to spend on
+                our platform.
               </p>
               <p v-if="isEntity" class="small text-muted">
                 *Your Entity is considered "<strong>accredited</strong>" if its
@@ -73,6 +74,7 @@
 import { doc, getDoc } from "firebase/firestore/lite";
 import AccreditationForm from "@/components/AccreditationForm";
 import { db } from "@/plugins/firebase";
+import { LIMIT_FLOOR, usd } from "@/helpers/finance";
 
 export default {
   components: {
@@ -95,6 +97,7 @@ export default {
     }
   },
   computed: {
+    limitFloor: () => usd(LIMIT_FLOOR),
     color() {
       switch (this.$config.PLATFORM) {
         case "WFP":

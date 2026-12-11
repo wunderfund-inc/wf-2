@@ -1,6 +1,9 @@
 export const LIMIT_FLOOR = 2500;
 export const LIMIT_THRESHOLD = 124000;
 
+/** Whole-dollar USD for display, e.g. 2500 -> "$2,500" */
+export const usd = (n) => `$${n.toLocaleString("en-US")}`;
+
 /**
  * Non-accredited investor's 12-month Reg CF investment limit.
  *

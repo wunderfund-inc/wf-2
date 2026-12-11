@@ -109,9 +109,9 @@
                               This class of security requires you to invest more
                               than you've attested to be your annual limit. If
                               you're trying to invest more than the maximum
-                              annual limit per user ($2,500), you will need to
-                              first update your accreditation status. Please
-                              update it
+                              annual limit per user ({{ limitFloor }}), you will
+                              need to first update your accreditation status.
+                              Please update it
                               <nuxt-link to="/account/accreditation">
                                 in your account.
                               </nuxt-link>
@@ -223,8 +223,8 @@
 
                     <b-form-text v-if="!validatedForm.amount.valid">
                       If you're trying to invest more than the maximum annual
-                      limit per user ($2,500), you will need to first update
-                      your accreditation status. Please update it
+                      limit per user ({{ limitFloor }}), you will need to first
+                      update your accreditation status. Please update it
                       <nuxt-link to="/account/accreditation">here,</nuxt-link>
                       in your account.
                     </b-form-text>
@@ -277,8 +277,8 @@
 
                     <b-form-text v-if="!validatedForm.amount.valid">
                       If you're trying to invest more than the maximum annual
-                      limit per user ($2,500), you will need to first update
-                      your accreditation status. Please update it
+                      limit per user ({{ limitFloor }}), you will need to first
+                      update your accreditation status. Please update it
                       <nuxt-link to="/account/accreditation">here,</nuxt-link>
                       in your account.
                     </b-form-text>
@@ -850,6 +850,7 @@ import {
 import BrandIcon from "@/components/BrandIcon";
 import { determineCard } from "@/helpers/card";
 import { accredited } from "@/helpers/validators";
+import { LIMIT_FLOOR, usd } from "@/helpers/finance";
 import { db, timestamp } from "@/plugins/firebase";
 
 export default {
@@ -885,6 +886,7 @@ export default {
         otherInvestments: null,
       },
       months,
+      limitFloor: usd(LIMIT_FLOOR),
       investmentId: null,
       submissionError: null,
     };
