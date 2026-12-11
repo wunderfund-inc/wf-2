@@ -1144,6 +1144,7 @@ describe("investment form validation", () => {
 
   describe("Validate form state", () => {
     const formState = {
+      otherInvestments: { valid: true },
       amount: { valid: true },
       method: { valid: true },
       methodDetails: { valid: true },
@@ -1187,6 +1188,12 @@ describe("investment form validation", () => {
     it("valid form state", () => {
       expect(isFormValid(formState)).toBe(true);
     });
+
+    it("invalid when other investments are missing", () => {
+      expect(
+        isFormValid({ ...formState, otherInvestments: invalidState() })
+      ).toBe(false);
+    });
   });
 
   describe("Form Logic", () => {
@@ -1210,9 +1217,11 @@ describe("investment form validation", () => {
       methodDetails: null,
       attestations: ["asdf", "asdf", "asdf", "asdf", "asdf"],
       ssn: "856-88-4512",
+      otherInvestments: 0,
     };
 
     const formState = {
+      otherInvestments: { valid: true },
       amount: { valid: true },
       method: { valid: true },
       methodDetails: { valid: true },
@@ -1253,6 +1262,32 @@ describe("investment form validation", () => {
         ...formState,
         ssn: invalidState("Invalid SSN."),
       });
+    });
+
+    it("requires other Reg CF investments to be answered", () => {
+      const message = "Enter 0 if you have not made any.";
+      for (const otherInvestments of [null, undefined, "", -1]) {
+        expect(
+          investmentForm(user, offering, { ...investment, otherInvestments })
+            .otherInvestments
+        ).toEqual(invalidState(message));
+      }
+    });
+
+    it("subtracts other Reg CF investments from the limit", () => {
+      // limit for $0 income/net worth is $2,200; $100 investment
+      expect(
+        investmentForm(user, offering, {
+          ...investment,
+          otherInvestments: 2100,
+        }).amount
+      ).toEqual(validState);
+      expect(
+        investmentForm(user, offering, {
+          ...investment,
+          otherInvestments: 2100.01,
+        }).amount
+      ).toEqual(invalidState("Cannot invest more than allowed."));
     });
 
     it("valid investment form (non-entity)", () => {

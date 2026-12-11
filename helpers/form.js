@@ -387,6 +387,7 @@ export function isFormValid(form) {
   const validAttestations = form.attestations.valid;
   const validSSN = form.ssn.valid;
   return (
+    form.otherInvestments.valid &&
     validAmount &&
     validMethod &&
     validMethodDetails &&
@@ -398,10 +399,15 @@ export function isFormValid(form) {
 export function investmentForm(user, offering, form) {
   const { annualIncome, netWorth, country, isEntity } = user;
   const { securityType, ssnRequired } = offering;
-  const { amount, method, methodDetails, attestations, ssn } = form;
-  const spendPool = calculateSpendPool(annualIncome, netWorth);
+  const { amount, method, methodDetails, attestations, ssn, otherInvestments } =
+    form;
+  // Rule 100(a)(2): the limit covers Reg CF investments made on other platforms too.
+  const spendPool =
+    calculateSpendPool(annualIncome, netWorth) -
+    (Number(otherInvestments) || 0);
 
   return {
+    otherInvestments: validateOtherInvestments(otherInvestments),
     amount:
       securityType === "Equity"
         ? validateEquityAmount(
@@ -425,6 +431,12 @@ export function investmentForm(user, offering, form) {
         ? validateSSN(ssn, country, isEntity)
         : validState,
   };
+}
+
+export function validateOtherInvestments(amount) {
+  return typeof amount === "number" && amount >= 0
+    ? validState
+    : invalidState("Enter 0 if you have not made any.");
 }
 
 export function amongst(method) {

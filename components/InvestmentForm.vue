@@ -150,6 +150,43 @@
             </div>
           </section>
 
+          <!-- Input: Reg CF investments in past 12 months (Rule 303(b)(1)) -->
+          <!-- shortcut: asks for all platforms incl. Wunderfund because checkout doesn't subtract on-platform spend yet; switch to "other platforms" when it does -->
+          <section class="card bg-light mb-3">
+            <div class="container">
+              <b-form-group
+                label-cols-lg="6"
+                label="How much have you invested in Regulation Crowdfunding offerings in the past 12 months?"
+                label-for="other-investments"
+                label-size="lg"
+                label-class="font-weight-bold pt-0"
+                class="my-3"
+              >
+                <b-input-group prepend="USD">
+                  <VueNumeric
+                    id="other-investments"
+                    v-model="form.otherInvestments"
+                    :precision="2"
+                    :min="0"
+                    currency="$"
+                    separator=","
+                    class="form-control"
+                    type="tel"
+                  />
+                </b-input-group>
+                <b-form-invalid-feedback
+                  :state="validatedForm.otherInvestments.valid"
+                >
+                  {{ validatedForm.otherInvestments.message }}
+                </b-form-invalid-feedback>
+                <b-form-text>
+                  Include investments on every platform, including Wunderfund.
+                  Do not include this investment. Enter 0 if you have made none.
+                </b-form-text>
+              </b-form-group>
+            </div>
+          </section>
+
           <!-- Input either number of shares (if equity) or raw amount (else) -->
           <template v-if="offering.security_type === 'Equity' && securityClass">
             <section class="card bg-light mb-3">
@@ -845,6 +882,7 @@ export default {
         attestations: [],
         testimonial: null,
         ssn: null,
+        otherInvestments: null,
       },
       months,
       investmentId: null,
@@ -866,6 +904,7 @@ export default {
       if (this.offering.security_type === "Equity") {
         if (!this.securityClass) {
           return {
+            otherInvestments: { valid: false },
             amount: { valid: false },
             method: { valid: false },
             methodDetails: { valid: false },
@@ -984,6 +1023,7 @@ export default {
           investment_amount: this.form.amount,
           investment_method: this.form.method, // `ACH`, `CC`, `CHECK`, `WIRE`, `CRYPTO`
           investment_attestations: this.form.attestations,
+          user_regcf_investments_12mo: this.form.otherInvestments,
           offering_details: this.offering, // typeof {}
           offering_id: this.offering.id,
           tapi_offering_id: this.offering.transact_api_offering_id,
