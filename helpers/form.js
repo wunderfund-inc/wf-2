@@ -1,5 +1,6 @@
 import { AMEX_REGEX, determineCard } from "./card";
 import { countries, entityTypes, paymentMethods, states } from "./choices";
+import { calculatePersonalLimit } from "./finance";
 
 export function required(val) {
   return { valid: !!val };
@@ -368,18 +369,6 @@ export function validateMethodDetails(method, methodDetails) {
   return validState;
 }
 
-function calculateSpendPool(ai, nw) {
-  const choice = Math.min(ai, nw);
-  const min = 2200;
-  const max = 107000;
-
-  if (choice < max) {
-    return Math.max(min, choice * 0.05);
-  } else {
-    return choice * 0.1 >= max ? max : choice * 0.1;
-  }
-}
-
 export function isFormValid(form) {
   const validAmount = form.amount.valid;
   const validMethod = form.method.valid;
@@ -403,7 +392,7 @@ export function investmentForm(user, offering, form) {
     form;
   // Rule 100(a)(2): the limit covers Reg CF investments made on other platforms too.
   const spendPool =
-    calculateSpendPool(annualIncome, netWorth) -
+    calculatePersonalLimit(annualIncome, netWorth) -
     (Number(otherInvestments) || 0);
 
   return {
@@ -611,7 +600,7 @@ export function validateCreditCard(methodDetails) {
 }
 
 export function canInvest(user, offering) {
-  const spendPool = calculateSpendPool(user.annualIncome, user.netWorth);
+  const spendPool = calculatePersonalLimit(user.annualIncome, user.netWorth);
   const min = offering.investment_minimum * offering.pps;
   return spendPool >= min;
 }

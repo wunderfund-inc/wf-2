@@ -109,7 +109,7 @@
                               This class of security requires you to invest more
                               than you've attested to be your annual limit. If
                               you're trying to invest more than the maximum
-                              annual limit per user ($2,200), you will need to
+                              annual limit per user ($2,500), you will need to
                               first update your accreditation status. Please
                               update it
                               <nuxt-link to="/account/accreditation">
@@ -223,7 +223,7 @@
 
                     <b-form-text v-if="!validatedForm.amount.valid">
                       If you're trying to invest more than the maximum annual
-                      limit per user ($2,200), you will need to first update
+                      limit per user ($2,500), you will need to first update
                       your accreditation status. Please update it
                       <nuxt-link to="/account/accreditation">here,</nuxt-link>
                       in your account.
@@ -277,7 +277,7 @@
 
                     <b-form-text v-if="!validatedForm.amount.valid">
                       If you're trying to invest more than the maximum annual
-                      limit per user ($2,200), you will need to first update
+                      limit per user ($2,500), you will need to first update
                       your accreditation status. Please update it
                       <nuxt-link to="/account/accreditation">here,</nuxt-link>
                       in your account.

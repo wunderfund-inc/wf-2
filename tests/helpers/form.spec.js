@@ -1275,17 +1275,17 @@ describe("investment form validation", () => {
     });
 
     it("subtracts other Reg CF investments from the limit", () => {
-      // limit for $0 income/net worth is $2,200; $100 investment
+      // limit for $0 income/net worth is $2,500; $100 investment
       expect(
         investmentForm(user, offering, {
           ...investment,
-          otherInvestments: 2100,
+          otherInvestments: 2400,
         }).amount
       ).toEqual(validState);
       expect(
         investmentForm(user, offering, {
           ...investment,
-          otherInvestments: 2100.01,
+          otherInvestments: 2400.01,
         }).amount
       ).toEqual(invalidState("Cannot invest more than allowed."));
     });
@@ -1514,7 +1514,7 @@ describe("investment form validation", () => {
       expect(
         canInvest(user, {
           ...offering,
-          investment_minimum: 23,
+          investment_minimum: 26, // $2,600 > $2,500 floor
         })
       ).toEqual(false);
     });

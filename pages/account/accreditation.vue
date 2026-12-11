@@ -44,7 +44,7 @@
                 >
                   SEC standards
                 </b-link>
-                if you want to invest more than $2,200 annually, you're required
+                if you want to invest more than $2,500 annually, you're required
                 to let us know that you qualify. Fill out the information below
                 to update how much you're allowed to spend on our platform.
               </p>
