@@ -1,16 +1,26 @@
 // Answers may be a string or an array of blocks rendered by FaqAnswer.vue:
 // { p }, { ul: [] }, { table: { head: [], rows: [[]] } }
 
+import {
+  LIMIT_FLOOR,
+  LIMIT_THRESHOLD,
+  calculatePersonalLimit,
+  usd,
+} from "../helpers/finance";
+
+const floor = usd(LIMIT_FLOOR);
+const threshold = usd(LIMIT_THRESHOLD);
+
 export const investmentLimitTable = {
   head: ["Your situation", "Your 12-month limit"],
   rows: [
     [
-      "Either your annual income or your net worth is under $124,000",
-      "The greater of $2,500 or 5% of the greater of your annual income or net worth",
+      `Either your annual income or your net worth is under ${threshold}`,
+      `The greater of ${floor} or 5% of the greater of your annual income or net worth`,
     ],
     [
-      "Both your annual income and your net worth are $124,000 or more",
-      "10% of the greater of your annual income or net worth, up to a maximum of $124,000",
+      `Both your annual income and your net worth are ${threshold} or more`,
+      `10% of the greater of your annual income or net worth, up to a maximum of ${threshold}`,
     ],
   ],
 };
@@ -27,13 +37,19 @@ export const investmentLimitFaqs = [
       { p: "Your limit depends on your annual income and your net worth:" },
       { table: investmentLimitTable },
       {
-        p: "Example 1: Your annual income is $50,000 and your net worth is $80,000. Both are under $124,000, so your limit is the greater of $2,500 or 5% of $80,000 ($4,000). Your limit is $4,000.",
+        p: `Example 1: Your annual income is $50,000 and your net worth is $80,000. Both are under ${threshold}, so your limit is the greater of ${floor} or 5% of $80,000 ($4,000). Your limit is ${usd(
+          calculatePersonalLimit(50000, 80000)
+        )}.`,
       },
       {
-        p: "Example 2: Your annual income is $150,000 and your net worth is $200,000. Both are at least $124,000, so your limit is 10% of $200,000. Your limit is $20,000.",
+        p: `Example 2: Your annual income is $150,000 and your net worth is $200,000. Both are at least ${threshold}, so your limit is 10% of $200,000. Your limit is ${usd(
+          calculatePersonalLimit(150000, 200000)
+        )}.`,
       },
       {
-        p: "Example 3: Your annual income is $1,500,000 and your net worth is $2,000,000. 10% of $2,000,000 is $200,000, but the law caps the limit at $124,000. Your limit is $124,000.",
+        p: `Example 3: Your annual income is $1,500,000 and your net worth is $2,000,000. 10% of $2,000,000 is $200,000, but the law caps the limit at ${threshold}. Your limit is ${usd(
+          calculatePersonalLimit(1500000, 2000000)
+        )}.`,
       },
     ],
   },

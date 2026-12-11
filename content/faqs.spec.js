@@ -5,6 +5,10 @@ import {
   investorFaqs,
   faqLinks,
 } from "./faqs";
+import {
+  educationalMaterials,
+  educationalMaterialsAttestation,
+} from "./education";
 
 describe("FAQs", () => {
   test("Raise Capital FAQ items", () => {
@@ -39,5 +43,12 @@ describe("FAQs", () => {
         }
       });
     });
+  });
+
+  test("educational materials list and attestation text", () => {
+    expect(educationalMaterials.length).toBe(6);
+    for (const m of educationalMaterials) {
+      expect(educationalMaterialsAttestation).toContain(m.text);
+    }
   });
 });

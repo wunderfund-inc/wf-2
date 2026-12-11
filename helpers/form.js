@@ -1,5 +1,6 @@
 import { AMEX_REGEX, determineCard } from "./card";
 import { countries, entityTypes, paymentMethods, states } from "./choices";
+import { calculatePersonalLimit } from "./finance";
 
 export function required(val) {
   return { valid: !!val };
@@ -368,18 +369,6 @@ export function validateMethodDetails(method, methodDetails) {
   return validState;
 }
 
-function calculateSpendPool(ai, nw) {
-  const choice = Math.min(ai, nw);
-  const min = 2200;
-  const max = 107000;
-
-  if (choice < max) {
-    return Math.max(min, choice * 0.05);
-  } else {
-    return choice * 0.1 >= max ? max : choice * 0.1;
-  }
-}
-
 export function isFormValid(form) {
   const validAmount = form.amount.valid;
   const validMethod = form.method.valid;
@@ -387,6 +376,7 @@ export function isFormValid(form) {
   const validAttestations = form.attestations.valid;
   const validSSN = form.ssn.valid;
   return (
+    form.otherInvestments.valid &&
     validAmount &&
     validMethod &&
     validMethodDetails &&
@@ -398,10 +388,15 @@ export function isFormValid(form) {
 export function investmentForm(user, offering, form) {
   const { annualIncome, netWorth, country, isEntity } = user;
   const { securityType, ssnRequired } = offering;
-  const { amount, method, methodDetails, attestations, ssn } = form;
-  const spendPool = calculateSpendPool(annualIncome, netWorth);
+  const { amount, method, methodDetails, attestations, ssn, otherInvestments } =
+    form;
+  // Rule 100(a)(2): the limit covers Reg CF investments made on other platforms too.
+  const spendPool =
+    calculatePersonalLimit(annualIncome, netWorth) -
+    (Number(otherInvestments) || 0);
 
   return {
+    otherInvestments: validateOtherInvestments(otherInvestments),
     amount:
       securityType === "Equity"
         ? validateEquityAmount(
@@ -427,6 +422,12 @@ export function investmentForm(user, offering, form) {
   };
 }
 
+export function validateOtherInvestments(amount) {
+  return typeof amount === "number" && amount >= 0
+    ? validState
+    : invalidState("Enter 0 if you have not made any.");
+}
+
 export function amongst(method) {
   const values = paymentMethods.map((el) => el.value);
 
@@ -438,10 +439,12 @@ export function amongst(method) {
 }
 
 export function allAgreed(attestations = []) {
+  // Array.from fills holes with undefined; every() alone skips unticked gaps.
   if (
-    attestations.some((el) => [null, undefined].includes(el)) ||
-    !attestations.every((el) => el.length > 0) ||
-    attestations.length !== 5
+    attestations.length !== 8 ||
+    !Array.from(attestations).every(
+      (el) => typeof el === "string" && el.length > 0
+    )
   ) {
     const m = "You must agree to all attestations before investing.";
     return invalidState(m);
@@ -599,7 +602,7 @@ export function validateCreditCard(methodDetails) {
 }
 
 export function canInvest(user, offering) {
-  const spendPool = calculateSpendPool(user.annualIncome, user.netWorth);
+  const spendPool = calculatePersonalLimit(user.annualIncome, user.netWorth);
   const min = offering.investment_minimum * offering.pps;
   return spendPool >= min;
 }

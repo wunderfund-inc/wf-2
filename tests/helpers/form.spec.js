@@ -946,8 +946,31 @@ describe("investment form validation", () => {
     });
 
     it("is valid if every checkbox is checked", () => {
-      const attestations = ["att 1", "att 2", "att 3", "att 4", "att 5"];
+      const attestations = [
+        "att 1",
+        "att 2",
+        "att 3",
+        "att 4",
+        "att 5",
+        "att 6",
+        "att 7",
+        "att 8",
+      ];
       expect(allAgreed(attestations).valid).toBeTruthy();
+    });
+
+    it("requires the educational materials, bear-the-loss and cancellation switches", () => {
+      const five = ["att 1", "att 2", "att 3", "att 4", "att 5"];
+      expect(allAgreed(five).valid).toBeFalsy();
+      expect(allAgreed([...five, false]).valid).toBeFalsy();
+      expect(allAgreed([...five, "att 6", "att 7"]).valid).toBeFalsy();
+      expect(allAgreed([...five, "att 6", "att 7", false]).valid).toBeFalsy();
+    });
+
+    it("is invalid when an unticked switch leaves a gap", () => {
+      const gaps = [];
+      gaps[7] = "only the last one";
+      expect(allAgreed(gaps).valid).toBeFalsy();
     });
   });
 
@@ -1144,6 +1167,7 @@ describe("investment form validation", () => {
 
   describe("Validate form state", () => {
     const formState = {
+      otherInvestments: { valid: true },
       amount: { valid: true },
       method: { valid: true },
       methodDetails: { valid: true },
@@ -1187,6 +1211,12 @@ describe("investment form validation", () => {
     it("valid form state", () => {
       expect(isFormValid(formState)).toBe(true);
     });
+
+    it("invalid when other investments are missing", () => {
+      expect(
+        isFormValid({ ...formState, otherInvestments: invalidState() })
+      ).toBe(false);
+    });
   });
 
   describe("Form Logic", () => {
@@ -1208,11 +1238,13 @@ describe("investment form validation", () => {
       amount: 1,
       method: "CHECK",
       methodDetails: null,
-      attestations: ["asdf", "asdf", "asdf", "asdf", "asdf"],
+      attestations: Array(8).fill("asdf"),
       ssn: "856-88-4512",
+      otherInvestments: 0,
     };
 
     const formState = {
+      otherInvestments: { valid: true },
       amount: { valid: true },
       method: { valid: true },
       methodDetails: { valid: true },
@@ -1255,6 +1287,45 @@ describe("investment form validation", () => {
       });
     });
 
+    it("requires other Reg CF investments to be answered", () => {
+      const message = "Enter 0 if you have not made any.";
+      for (const otherInvestments of [null, undefined, "", -1]) {
+        expect(
+          investmentForm(user, offering, { ...investment, otherInvestments })
+            .otherInvestments
+        ).toEqual(invalidState(message));
+      }
+    });
+
+    it("caps investors with no income or net worth on file at $2,500", () => {
+      const noFinancials = { ...user, annualIncome: undefined, netWorth: null };
+      // $1,000,000 used to pass because the limit was NaN
+      expect(
+        investmentForm(noFinancials, offering, { ...investment, amount: 10000 })
+          .amount
+      ).toEqual(invalidState("Cannot invest more than allowed."));
+      expect(
+        investmentForm(noFinancials, offering, { ...investment, amount: 25 })
+          .amount
+      ).toEqual(validState);
+    });
+
+    it("subtracts other Reg CF investments from the limit", () => {
+      // limit for $0 income/net worth is $2,500; $100 investment
+      expect(
+        investmentForm(user, offering, {
+          ...investment,
+          otherInvestments: 2400,
+        }).amount
+      ).toEqual(validState);
+      expect(
+        investmentForm(user, offering, {
+          ...investment,
+          otherInvestments: 2400.01,
+        }).amount
+      ).toEqual(invalidState("Cannot invest more than allowed."));
+    });
+
     it("valid investment form (non-entity)", () => {
       const form = investmentForm(user, offering, investment);
       expect(form).toEqual(formState);
@@ -1283,7 +1354,7 @@ describe("investment form validation", () => {
     it("valid investment form (entity-based)", () => {
       const form = investmentForm({ ...user, isEntity: true }, offering, {
         ...investment,
-        attestations: ["asdf", "asdf", "asdf", "asdf", "asdf"],
+        attestations: Array(8).fill("asdf"),
       });
       expect(form).toEqual(formState);
     });
@@ -1479,7 +1550,7 @@ describe("investment form validation", () => {
       expect(
         canInvest(user, {
           ...offering,
-          investment_minimum: 23,
+          investment_minimum: 26, // $2,600 > $2,500 floor
         })
       ).toEqual(false);
     });
