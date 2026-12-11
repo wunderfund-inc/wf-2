@@ -22,6 +22,15 @@ describe("testing finance functions", () => {
       expect(calculatePersonalLimit(150000, 900000)).toEqual(90000);
     });
 
+    it("uses the $2,500 floor when income or net worth is missing", () => {
+      expect(calculatePersonalLimit(undefined, undefined)).toEqual(2500);
+      expect(calculatePersonalLimit(null, null)).toEqual(2500);
+      expect(calculatePersonalLimit(undefined, 1000000)).toEqual(2500);
+      expect(calculatePersonalLimit(1000000, null)).toEqual(2500);
+      expect(calculatePersonalLimit("", "")).toEqual(2500);
+      expect(calculatePersonalLimit(NaN, 50000)).toEqual(2500);
+    });
+
     it("caps the limit at $124,000", () => {
       expect(calculatePersonalLimit(200000, 1240000)).toEqual(124000);
       expect(calculatePersonalLimit(9999999, 10000000)).toEqual(124000);

@@ -1297,6 +1297,19 @@ describe("investment form validation", () => {
       }
     });
 
+    it("caps investors with no income or net worth on file at $2,500", () => {
+      const noFinancials = { ...user, annualIncome: undefined, netWorth: null };
+      // $1,000,000 used to pass because the limit was NaN
+      expect(
+        investmentForm(noFinancials, offering, { ...investment, amount: 10000 })
+          .amount
+      ).toEqual(invalidState("Cannot invest more than allowed."));
+      expect(
+        investmentForm(noFinancials, offering, { ...investment, amount: 25 })
+          .amount
+      ).toEqual(validState);
+    });
+
     it("subtracts other Reg CF investments from the limit", () => {
       // limit for $0 income/net worth is $2,500; $100 investment
       expect(
