@@ -39,7 +39,7 @@ export default {
   css: ["~/assets/main.css"],
 
   // Plugins to run before rendering page (https://go.nuxtjs.dev/config-plugins)
-  plugins: ["~helpers/filters", "~plugins/firebase"],
+  plugins: ["~helpers/filters", "~plugins/firebase", "~plugins/api"],
 
   // Auto import components (https://go.nuxtjs.dev/config-components)
   components: {
@@ -118,6 +118,8 @@ export default {
   publicRuntimeConfig: {
     BASE_URL: process.env.BASE_URL || "http://localhost:3000",
     PLATFORM: process.env.PLATFORM || "TEST",
+    // v3 API base URL. Run the v3 API on this port in development.
+    API_URL: process.env.API_URL || "http://localhost:3001",
   },
   privateRuntimeConfig: {
     SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,

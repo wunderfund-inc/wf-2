@@ -12,10 +12,10 @@
 
 <script>
 export default {
-  async asyncData({ route, $prismic, store, error }) {
+  async asyncData({ route, $api, store, error }) {
     try {
       const { company_name_short: companyName } = (
-        await $prismic.api.getByUID("campaign", route.params.companyId)
+        await $api.get(`/api/content/campaigns/${route.params.companyId}`)
       ).data;
       return { companyName };
     } catch (e) {

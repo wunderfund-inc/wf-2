@@ -28,7 +28,6 @@
 import { doc, getDoc } from "firebase/firestore/lite";
 import InvestmentForm from "@/components/InvestmentForm";
 import SectionCancellation from "@/components/Campaign/SectionCancellation";
-import { endedAlready } from "@/helpers/validators";
 import { isProfileFormValid, profileFormState } from "@/helpers/form";
 import { db } from "@/plugins/firebase";
 
@@ -38,27 +37,25 @@ export default {
     SectionCancellation,
   },
   middleware: ["authenticated"],
-  async asyncData({ redirect, route, $prismic, store, error }) {
+  async asyncData({ redirect, route, $api, store, error }) {
     try {
       const companyId = route.params.companyId;
-      const companyRef = await $prismic.api.getByUID("campaign", companyId);
-      const company = companyRef.data;
+      const campaign = await $api.get(`/api/content/campaigns/${companyId}`);
+      const company = campaign.data;
 
-      if (company.ttw_phase) {
+      // The API returns only offerings open right now. An empty list means nothing is being offered.
+      if (campaign.offerings.length === 0) {
         return redirect(`/${companyId}`);
       }
 
-      const offeringMetadata = company.company_offerings[0].offering_data;
-      const offeringId = offeringMetadata.id;
-      const offeringData = (await $prismic.api.getByID(offeringId)).data;
+      const [openOffering] = campaign.offerings;
+      const offeringMetadata = company.company_offerings
+        .map((ref) => ref.offering_data)
+        .find((meta) => meta.id === openOffering.id) ?? { id: openOffering.id };
       const offering = {
         ...offeringMetadata,
-        ...offeringData,
+        ...openOffering.data,
       };
-
-      if (endedAlready(offering.offering_date_end)) {
-        return redirect(`/${companyId}`);
-      }
 
       const userId = store.state.auth.userId;
       const docRef = doc(db, `users/${userId}`);
