@@ -87,8 +87,9 @@ export default {
     },
   },
   created() {
-    this.form.annualIncome = this.ai;
-    this.form.netWorth = this.nw;
+    // Firestore can hold explicit nulls, which skip the prop default and break vue-numeric's required value
+    this.form.annualIncome = this.ai || 0;
+    this.form.netWorth = this.nw || 0;
   },
   methods: {
     async updateAccreditation() {
