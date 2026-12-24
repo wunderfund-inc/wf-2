@@ -926,7 +926,8 @@ export default {
         attestations: [],
         testimonial: null,
         ssn: null,
-        otherInvestments: null,
+        // "" not null: VueNumeric turns null into an emitted 0, silently answering this required FINRA question
+        otherInvestments: "",
       },
       months,
       limitFloor: usd(LIMIT_FLOOR),
