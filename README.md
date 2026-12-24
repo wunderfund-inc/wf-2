@@ -6,8 +6,9 @@ Wunderfund is an equity crowdfunding platform that lets unaccredited investors i
 
 ```bash
 cp .env.example .env   # then fill in the values below
-npm install
-npm run dev            # http://localhost:3000
+corepack enable   # uses the pnpm version pinned in package.json
+pnpm install
+pnpm dev            # http://localhost:3000
 ```
 
 ## Environment Variables
@@ -25,12 +26,12 @@ Marketing content is served from [Prismic](https://prismic.io) (endpoint set in 
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run generate` | Generate a static site |
-| `npm run lint` | ESLint + Stylelint |
-| `npm test` | Jest unit tests |
+| `pnpm run dev` | Dev server with hot reload |
+| `pnpm run build` | Production build |
+| `pnpm start` | Serve the production build |
+| `pnpm run generate` | Generate a static site |
+| `pnpm run lint` | ESLint + Stylelint |
+| `pnpm test` | Jest unit tests |
 
 Commits are checked by [commitlint](https://commitlint.js.org) (conventional commits, e.g. `fix: description`), and staged files are linted on commit via husky + lint-staged.
 
@@ -58,4 +59,4 @@ docker build -t wunderfund .
 docker run -p 3000:3000 --env-file .env wunderfund
 ```
 
-Heroku is also supported via container deploy (`heroku.yml`) and `Procfile` (`npm start`).
+Heroku is also supported via container deploy (`heroku.yml`) and `Procfile` (`pnpm start`).
