@@ -1,5 +1,5 @@
 # Build stage
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -7,10 +7,10 @@ WORKDIR /app
 RUN apk add --no-cache python3 make g++
 
 # Install pnpm (version pinned to the "packageManager" field in package.json)
-RUN npm install -g pnpm@10.34.10
+RUN npm install -g pnpm@12.30.1
 
 # Install dependencies from the lockfile
-COPY package.json pnpm-lock.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # Copy source code
@@ -20,13 +20,13 @@ COPY . .
 RUN pnpm build
 
 # Production stage
-FROM node:18.19.0-alpine
+FROM node:26-alpine
 
 WORKDIR /app
 
 # Install dumb-init to handle signals properly and pnpm to run the start script
 RUN apk add --no-cache dumb-init && \
-    npm install -g pnpm@10.34.10
+    npm install -g pnpm@12.30.1
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
@@ -35,7 +35,7 @@ RUN addgroup -g 1001 -S nodejs && \
 # Copy built application and node_modules from builder
 COPY --from=builder --chown=nuxtjs:nodejs /app/.nuxt ./.nuxt
 COPY --from=builder --chown=nuxtjs:nodejs /app/node_modules ./node_modules
-COPY --chown=nuxtjs:nodejs package.json pnpm-lock.yaml .npmrc ./
+COPY --chown=nuxtjs:nodejs package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Copy static and other necessary files
 COPY --chown=nuxtjs:nodejs static ./static

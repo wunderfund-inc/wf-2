@@ -1,0 +1,18 @@
+shamefullyHoist: true
+engineStrict: true
+
+overrides:
+  postcss: 8.5.23
+
+# Install scripts of these deps only print banners or build optional native addons we don't use
+allowBuilds:
+  "@fortawesome/fontawesome-common-types": false
+  "@fortawesome/fontawesome-svg-core": false
+  "@fortawesome/free-brands-svg-icons": false
+  "@fortawesome/free-solid-svg-icons": false
+  bootstrap-vue: false
+  core-js: false
+  deasync: false
+  fsevents: false
+  nuxt: false
+  protobufjs: false

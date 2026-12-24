@@ -6,7 +6,7 @@ Wunderfund is an equity crowdfunding platform that lets unaccredited investors i
 
 ```bash
 cp .env.example .env   # then fill in the values below
-corepack enable   # uses the pnpm version pinned in package.json
+npm install -g corepack && corepack enable   # Node 25+ no longer bundles corepack; uses the pnpm version pinned in package.json
 pnpm install
 pnpm dev            # http://localhost:3000
 ```
