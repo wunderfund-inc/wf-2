@@ -24,6 +24,23 @@
       {{ data.item.method | paymentMethodFormat }}
     </template>
 
+    <template #cell(status)="data">
+      <b-badge
+        :variant="
+          agreementBadge(data.item.agreementStatus, data.item.agreementId)
+            .variant
+        "
+        class="mr-1"
+      >
+        {{
+          agreementBadge(data.item.agreementStatus, data.item.agreementId).label
+        }}
+      </b-badge>
+      <b-badge :variant="fundsBadge(data.item.fundsStatus).variant">
+        {{ fundsBadge(data.item.fundsStatus).label }}
+      </b-badge>
+    </template>
+
     <template #cell(download)="data">
       <b-button
         v-if="data.item.agreementId"
@@ -43,6 +60,7 @@
 
 <script>
 import { downloadURL } from "~/plugins/firebase";
+import { agreementBadge, fundsBadge } from "@/helpers/investmentStatus";
 
 export default {
   data() {
@@ -52,6 +70,7 @@ export default {
         { key: "companyName", label: "Company" },
         "amount",
         "method",
+        { key: "status", label: "Status" },
         { key: "download", label: "Agreement" },
       ],
       error: null,
@@ -65,6 +84,8 @@ export default {
     },
   },
   methods: {
+    agreementBadge,
+    fundsBadge,
     async view(investment) {
       investment.item.loading = true;
       try {
