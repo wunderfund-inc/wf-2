@@ -54,9 +54,13 @@ export const actions = {
             investment_method: im,
             tapi_trade_id: ttId,
             offering_details: od,
+            agreement_status: agreementStatus,
+            funds_status: fundsStatus,
           } = data;
           return {
             agreementId: iaid,
+            agreementStatus,
+            fundsStatus,
             uid,
             companyName: cn,
             purchaseDate: dc,

@@ -852,10 +852,11 @@
                   :class="`btn btn-block btn-${color}`"
                   @click="commitInvestment"
                 >
-                  Sign Agreement
+                  Commit to Invest
                 </button>
                 <small class="text-muted">
-                  *You will be redirected to sign your agreement.
+                  *We'll email you an agreement to sign after we process your
+                  commitment.
                 </small>
                 <br />
                 <small class="text-danger">{{ submissionError }}</small>
@@ -895,6 +896,7 @@ import {
   educationalMaterialsAttestation,
 } from "@/content/education";
 import { db, timestamp } from "@/plugins/firebase";
+import { AGREEMENT_STATUS, FUNDS_STATUS } from "@/helpers/investmentStatus";
 
 export default {
   components: {
@@ -1066,6 +1068,8 @@ export default {
           date_updated: timestamp,
           investment_type: userData.is_entity ? "ENTITY" : "PERSONAL",
           investment_agreement_id: null,
+          agreement_status: AGREEMENT_STATUS.COMMITTED,
+          funds_status: FUNDS_STATUS.PENDING,
           investment_amount_type:
             this.offering.security_type === "Equity" ? "SHARES" : "RAW", // `RAW` or `SHARES`
           investment_amount: this.form.amount,
@@ -1113,20 +1117,8 @@ export default {
 
         await setDoc(newInvestmentRef, investmentPayload);
         this.investmentId = newInvestmentId;
-
-        const domain = "https://ecf-api.vercel.app/api";
-        const endpoint = "getSubscriptionAgreement";
-
-        const payload = {
-          investment_id: this.investmentId,
-          ssn: this.form.ssn,
-        };
-
-        const { agreementUrl } = await this.$axios.$post(
-          `${domain}/${endpoint}`,
-          payload
-        );
-        await window.location.replace(agreementUrl);
+        await this.$router.push(`/${companyId}/success`);
+        await this.$store.dispatch("agreement/showOverlay", false);
       } catch (error) {
         this.submissionError = error.message;
         await this.$store.dispatch("agreement/showOverlay", false);
