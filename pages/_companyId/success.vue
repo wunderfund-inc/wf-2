@@ -2,9 +2,13 @@
   <main style="min-height: 70vh">
     <div class="container py-5">
       <p>
-        Thank you for investing in {{ companyName }}! You can find a copy of
-        your investment agreement in your email provided. Also, you can find a
-        copy in your account under the Investments menu.
+        Thank you for committing to invest in {{ companyName }}! We're
+        processing your commitment and will email you a document to sign for
+        your investment.
+      </p>
+      <p>
+        You can track the status of your investment in your account under the
+        <NuxtLink to="/account/investments">Investments</NuxtLink> menu.
       </p>
     </div>
   </main>
