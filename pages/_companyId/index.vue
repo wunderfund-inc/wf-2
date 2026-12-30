@@ -59,7 +59,7 @@ export default {
     SectionTtwDetails,
     TermsDetails,
   },
-  async asyncData({ route, $prismic, store, error }) {
+  async asyncData({ route, $api, store, error }) {
     try {
       const userId = store.state.auth.userId;
       if (userId) {
@@ -69,11 +69,14 @@ export default {
       const companyId = route.params.companyId;
       await store.dispatch("company/fetchComments", companyId);
 
-      const company = (await $prismic.api.getByUID("campaign", companyId)).data;
+      const company = (await $api.get(`/api/content/campaigns/${companyId}`))
+        .data;
       if (company.company_offerings && company.company_offerings.length > 0) {
         const offeringRef = company.company_offerings[0];
         const offeringId = offeringRef.offering_data.id;
-        const offeringData = (await $prismic.api.getByID(offeringId)).data;
+        const offeringData = (
+          await $api.get(`/api/content/documents/${offeringId}`)
+        ).data;
 
         const offeringDocRef = doc(db, `metrics_per_offering/${offeringId}`);
         const offeringSnapshot = await getDoc(offeringDocRef);
